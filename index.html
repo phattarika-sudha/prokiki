@@ -1678,6 +1678,12 @@
       });
 
       saveDatabase(db);
+      notifyLineTask({
+  taskTitle: typeof hw !== 'undefined' && hw ? (hw.title || hw.name || homeworkId) : homeworkId,
+  studentName: typeof student !== 'undefined' && student ? `${student.name} (${student.classroom || ''})` : 'นักเรียน',
+  note: typeof note !== 'undefined' && note ? note : (typeof fileName !== 'undefined' && fileName ? fileName : '-'),
+  link: typeof link !== 'undefined' && link ? link : '-'
+});
       closeSubmitHomeworkModal();
       showToast('ส่งงานเรียบร้อยแล้ว สถานะเปลี่ยนเป็น "ส่งแล้ว" สีเขียว', 'success');
       renderApp();
@@ -2812,7 +2818,16 @@
         </footer>
       `;
     }
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxKxYxYL-KdemBNi0RV5syj8yCCMMgGnIPfvYIVRd9x896suQOa_Vty-JNsWr8DU7y6ow/exec';
 
+async function notifyLineTask({ taskTitle, studentName, note, link }) {
+  await fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ taskTitle, studentName, note, link })
+  });
+}
     // เริ่มต้นแสดงผลแอปพลิเคชันเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
     document.addEventListener('DOMContentLoaded', () => {
       renderApp();
